@@ -1,0 +1,4 @@
+gsutil cors set cors-json-file.json gs://publicstream
+
+
+gcloud storage buckets update gs://publicstream --cors-file=cors-json-file.json

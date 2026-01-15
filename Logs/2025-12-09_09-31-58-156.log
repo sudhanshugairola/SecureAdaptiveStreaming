@@ -1,0 +1,7 @@
+﻿LOG 2025/12/09
+Save Path: D:\New folder\Docs\rearch work\Logs
+Task Start: 2025/12/09 09:31:58
+Task CommandLine: "D:\New folder\Docs\rearch work\N_m3u8DL-RE.exe" https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase -H "Accept: */*" -H "Origin: https://www.primevideo.com" -H "Referer: https://www.primevideo.com/" -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36" --key bec50976526340c3ae37d4a308ec4373:3b441020bc611598070979b71d676ca7 --key 7c5a3786c16a46588a638a4b1a3dc3fc:70e1ab7157fee75f6c4c380b979aafc3 --key b770d5b4bb6b594daf985845aae9aa5f:b0cb46d2d31cf044bc73db71e9865f6f --use-shaka-packager -M format=mkv
+
+09:31:58.160 INFO : N_m3u8DL-RE (Beta version) 20251029
+09:31:58.161 EXTRA: ffmpeg => C:\ProgramData\chocolatey\bin\ffmpeg.exe

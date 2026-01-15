@@ -1,0 +1,18 @@
+{
+    "device_id": "TWtuSGFhYWFtdUtHa01Qemd7S2lxYWRCWFB4a2JpcAA=",
+    "device_id_size": 32,
+    "device_key": "lcByzQlTlI9yJYZ5LkJqqA==",
+    "device_token": "AAAAAgAAEXBLfF390xFJ/xziNKiW1KqeuGy/e3b292UFZqBvBbrKVKOpn7GcWOfeeZ7NDsrsbUMyF9y4lpnwW0Q/VTvgRSA+",
+    "device_token_size": 72,
+    "kbox_tag": "kbox",
+    "crc32": 805977227,
+    "crc32_raw": "300a3c8b",
+    "lvl1_tag": "LVL3",
+    "flags": 2,
+    "released": true,
+    "version": 2,
+    "system_id": 4464,
+    "provisioning_id": "S3xd/dMRSf8c4jSoltSqng==",
+    "encrypted_bits": "uGy/e3b292UFZqBvBbrKVKOpn7GcWOfeeZ7NDsrsbUMyF9y4lpnwW0Q/VTvgRSA+",
+    "keybox": "TWtuSGFhYWFtdUtHa01Qemd7S2lxYWRCWFB4a2JpcACVwHLNCVOUj3IlhnkuQmqoAAAAAgAAEXBLfF390xFJ/xziNKiW1KqeuGy/e3b292UFZqBvBbrKVKOpn7GcWOfeeZ7NDsrsbUMyF9y4lpnwW0Q/VTvgRSA+a2JveDAKPItMVkwz"
+}

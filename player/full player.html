@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shaka Player - Netflix Style with Network Stats</title>
+    <script src="https://cdn.jsdelivr.net/npm/shaka-player/dist/shaka-player.ui.js"></script>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            background-color: #141414;
+            color: #e1e1e1;
+            display: flex;
+        }
+
+        #video-container {
+            width: 80%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        video {
+            width: 100%;
+            height: calc(100vh - 60px);
+            display: block;
+            background-color: black;
+        }
+
+        #track-selectors {
+            background-color: #141414;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #track-selectors label {
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        #track-selectors select {
+            background-color: #333;
+            color: #e1e1e1;
+            border: 1px solid #555;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 16px;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="#e1e1e1" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+            background-repeat: no-repeat;
+            background-position-x: 98%;
+            background-position-y: center;
+        }
+
+        #track-selectors select:focus {
+            outline: none;
+            border-color: #e1e1e1;
+            box-shadow: 0 0 0 2px rgba(225, 225, 225, 0.25);
+        }
+
+        #stats-container {
+            width: 20%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #network-stats, #security-stats {
+            background-color: #222;
+            color: #e1e1e1;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+            box-sizing: border-box;
+        }
+
+        #network-stats {
+            height: 50%;
+        }
+
+        #security-stats {
+            height: 50%;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="video-container">
+        <video id="video" controls autoplay></video>
+        <div id="track-selectors">
+            <label for="audio-select">Audio:</label>
+            <select id="audio-select"></select>
+            <label for="subtitle-select">Subtitles:</label>
+            <select id="subtitle-select"></select>
+        </div>
+    </div>
+    <div id="stats-container">
+        <div id="network-stats"></div>
+        <div id="security-stats"></div>
+    </div>
+</body>
+</html>

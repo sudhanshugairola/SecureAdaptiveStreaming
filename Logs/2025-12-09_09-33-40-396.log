@@ -1,0 +1,32 @@
+﻿LOG 2025/12/09
+Save Path: D:\New folder\Docs\rearch work\Logs
+Task Start: 2025/12/09 09:33:40
+Task CommandLine: "D:\New folder\Docs\rearch work\N_m3u8DL-RE.exe" https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase -H "Accept: */*" -H "Origin: https://www.primevideo.com" -H "Referer: https://www.primevideo.com/" -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36" --key bec50976526340c3ae37d4a308ec4373:3b441020bc611598070979b71d676ca7 --key 7c5a3786c16a46588a638a4b1a3dc3fc:70e1ab7157fee75f6c4c380b979aafc3 --key b770d5b4bb6b594daf985845aae9aa5f:b0cb46d2d31cf044bc73db71e9865f6f --use-shaka-packager -M format=mkv
+
+09:33:40.400 INFO : N_m3u8DL-RE (Beta version) 20251029
+09:33:40.402 EXTRA: ffmpeg => C:\ProgramData\chocolatey\bin\ffmpeg.exe
+09:33:40.405 EXTRA: shaka-packager => D:\New folder\Docs\rearch work\shaka-packager.exe
+09:33:40.406 EXTRA: User-Defined Header => accept: */*
+09:33:40.406 EXTRA: User-Defined Header => origin: https://www.primevideo.com
+09:33:40.407 EXTRA: User-Defined Header => referer: https://www.primevideo.com/
+09:33:40.408 EXTRA: User-Defined Header => user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36
+09:33:40.408 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:41.395 WARN : Response status code does not indicate success: 403 (Forbidden). (1/10)
+09:33:42.901 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:43.577 WARN : Response status code does not indicate success: 403 (Forbidden). (2/10)
+09:33:45.084 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:45.748 WARN : Response status code does not indicate success: 403 (Forbidden). (3/10)
+09:33:47.255 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:47.658 WARN : Response status code does not indicate success: 403 (Forbidden). (4/10)
+09:33:49.173 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:49.851 WARN : Response status code does not indicate success: 403 (Forbidden). (5/10)
+09:33:51.366 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:52.036 WARN : Response status code does not indicate success: 403 (Forbidden). (6/10)
+09:33:53.546 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:54.210 WARN : Response status code does not indicate success: 403 (Forbidden). (7/10)
+09:33:55.720 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:56.387 WARN : Response status code does not indicate success: 403 (Forbidden). (8/10)
+09:33:57.890 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:33:58.579 WARN : Response status code does not indicate success: 403 (Forbidden). (9/10)
+09:34:00.086 INFO : Loading URL: https://abcncifaaaaaaaamjiv2xp2tng6co.s3-bom-ww.cf.dash.row.aiv-cdn.net/dm/3/cae1/aeb2/e223/4f8d-af53-0aa0e83622cc/c8c8aa3b-6d35-44a9-96fb-0b1f2b09a90b.mpd?amznDtid=AOAGZA014O5RE&encoding=segmentBase
+09:34:00.758 WARN : Response status code does not indicate success: 403 (Forbidden). (10/10)

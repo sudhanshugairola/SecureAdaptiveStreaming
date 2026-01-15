@@ -1,0 +1,59 @@
+﻿LOG 2026/02/06
+Save Path: D:\New_folder\Docs\rearch work\downloadcontent\Logs
+Task Start: 2026/02/06 12:02:35
+Task CommandLine: N_m3u8DL-RE https://videocdn.adda247.com/1755159845873/61f37af7fb174976a3f350ab7bcf5b74/dash/masterpl.mpd -H "x-auth-token: fpoa43edty5" -H "x-jwt-token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZGRhLnYxLjk3YTFmMzQxYjQzYjhkZjM3ZDY0ODk5MWViNTg4NDA1IiwiYXVkIjoiMjM4OTAxMTIiLCJpYXQiOjE3NzAwMDUzNDAsImlzcyI6ImFkZGEyNDcuY29tIiwibmFtZSI6IlN1ZGhhbnNodSBHYWlyb2xhICIsImVtYWlsIjoiZ2Fpcm9sYS5nZ0BnbWFpbC5jb20iLCJwaG9uZSI6Ijk2NDY4NjM1ODgiLCJ1c2VySWQiOiJhZGRhLnYxLjk3YTFmMzQxYjQzYjhkZjM3ZDY0ODk5MWViNTg4NDA1IiwibG9naW5BcGlWZXJzaW9uIjoyLCJlbmMiOmZhbHNlfQ.FfG9H2U_DnArRKjsqa7xkibK4Bj0lUqjLMWYwTKG1oy9nvMw0WVLRL1i9hHny5C-oXXzywwdcp1eOs87uMQ-Yg" -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36" -H "Accept: */*" -H "Sec-GPC: 1" -H "Origin: https://www.adda247.com" -H "Referer: https://www.adda247.com/" --key d27deeed73ca44678a36f8058e92eae3:4022bfa1c113e1c078b5e938a3d38db8 --use-shaka-packager -M format=mkv
+
+12:02:35.755 INFO : N_m3u8DL-RE (Beta version) 20251029
+12:02:35.766 EXTRA: ffmpeg => C:\ProgramData\chocolatey\bin\ffmpeg.exe
+12:02:35.770 EXTRA: shaka-packager => D:\New_folder\Docs\rearch work\downloadcontent\shaka-packager.exe
+12:02:35.770 EXTRA: User-Defined Header => x-auth-token: fpoa43edty5
+12:02:35.771 EXTRA: User-Defined Header => x-jwt-token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZGRhLnYxLjk3YTFmMzQxYjQzYjhkZjM3ZDY0ODk5MWViNTg4NDA1IiwiYXVkIjoiMjM4OTAxMTIiLCJpYXQiOjE3NzAwMDUzNDAsImlzcyI6ImFkZGEyNDcuY29tIiwibmFtZSI6IlN1ZGhhbnNodSBHYWlyb2xhICIsImVtYWlsIjoiZ2Fpcm9sYS5nZ0BnbWFpbC5jb20iLCJwaG9uZSI6Ijk2NDY4NjM1ODgiLCJ1c2VySWQiOiJhZGRhLnYxLjk3YTFmMzQxYjQzYjhkZjM3ZDY0ODk5MWViNTg4NDA1IiwibG9naW5BcGlWZXJzaW9uIjoyLCJlbmMiOmZhbHNlfQ.FfG9H2U_DnArRKjsqa7xkibK4Bj0lUqjLMWYwTKG1oy9nvMw0WVLRL1i9hHny5C-oXXzywwdcp1eOs87uMQ-Yg
+12:02:35.771 EXTRA: User-Defined Header => user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36
+12:02:35.772 EXTRA: User-Defined Header => accept: */*
+12:02:35.773 EXTRA: User-Defined Header => sec-gpc: 1
+12:02:35.773 EXTRA: User-Defined Header => origin: https://www.adda247.com
+12:02:35.774 EXTRA: User-Defined Header => referer: https://www.adda247.com/
+12:02:35.775 INFO : Loading URL: https://videocdn.adda247.com/1755159845873/61f37af7fb174976a3f350ab7bcf5b74/dash/masterpl.mpd
+12:02:35.889 INFO : Content Matched: Dynamic Adaptive Streaming over HTTP
+12:02:35.891 INFO : Parsing streams...
+12:02:35.927 WARN : Writing meta json
+12:02:35.932 INFO : Extracted, there are 4 streams, with 3 basic streams, 1 audio streams, 0 subtitle streams
+12:02:35.933 INFO : Vid *CENC 720x404 | 2500 Kbps | 1 | 24 | avc1.4d401e | 193 Segments | ~48m15s
+12:02:35.933 INFO : Vid *CENC 400x224 | 2300 Kbps | 2 | 24 | avc1.4d4015 | 193 Segments | ~48m15s
+12:02:35.934 INFO : Vid *CENC 320x180 | 2000 Kbps | 3 | 24 | avc1.4d4015 | 193 Segments | ~48m15s
+12:02:35.935 INFO : Aud *CENC 4 | 96 Kbps | mp4a.40.2 | eng | 2CH | 193 Segments | ~48m15s
+12:02:41.922 INFO : Parsing streams...
+12:02:41.926 INFO : Selected streams:
+12:02:41.927 INFO : Vid *CENC 720x404 | 2500 Kbps | 1 | 24 | avc1.4d401e | 193 Segments | ~48m15s
+12:02:41.927 INFO : Aud *CENC 4 | 96 Kbps | mp4a.40.2 | eng | 2CH | 193 Segments | ~48m15s
+12:02:41.928 WARN : Writing meta json
+12:02:41.932 INFO : Save Name: masterpl_2026-02-06_12-02-35
+12:02:41.933 WARN : MuxAfterDone is detected, binary merging is automatically enabled
+12:02:41.936 INFO : Start downloading...Vid 720x404 | 2500 Kbps | 1 | 24 | avc1.4d401e
+12:02:41.958 WARN : Type: cenc
+12:02:41.959 WARN : PSSH(WV): EhDSfe7tc8pEZ4o2+AWOkurjGgtidXlkcm1rZXlvcyIQ0n3u7XPKRGeKNvgFjpLq40jz3JWbBg==
+12:02:41.961 WARN : KID: d27deeed73ca44678a36f8058e92eae3
+12:02:41.961 WARN : Reading media info...
+12:02:42.119 INFO : [0x1]: Video, h264 (avc1), 720x404
+12:02:51.013 INFO : Binary merging...
+12:02:51.638 WARN : Type: cenc
+12:02:51.639 WARN : PSSH(WV): EhDSfe7tc8pEZ4o2+AWOkurjGgtidXlkcm1rZXlvcyIQ0n3u7XPKRGeKNvgFjpLq40jz3JWbBg==
+12:02:51.640 WARN : KID: d27deeed73ca44678a36f8058e92eae3
+12:02:51.641 INFO : Decrypting using SHAKA_PACKAGER...
+12:02:53.170 INFO : Start downloading...Aud 4 | 96 Kbps | mp4a.40.2 | eng | 2CH
+12:02:53.188 WARN : Type: cenc
+12:02:53.190 WARN : PSSH(WV): EhDSfe7tc8pEZ4o2+AWOkurjGgtidXlkcm1rZXlvcyIQ0n3u7XPKRGeKNvgFjpLq40jz3JWbBg==
+12:02:53.191 WARN : KID: d27deeed73ca44678a36f8058e92eae3
+12:02:53.192 WARN : Reading media info...
+12:02:53.264 INFO : [0x1]: Audio, aac (mp4a)
+12:02:56.221 INFO : Binary merging...
+12:02:57.507 WARN : Type: cenc
+12:02:57.508 WARN : PSSH(WV): EhDSfe7tc8pEZ4o2+AWOkurjGgtidXlkcm1rZXlvcyIQ0n3u7XPKRGeKNvgFjpLq40jz3JWbBg==
+12:02:57.510 WARN : KID: d27deeed73ca44678a36f8058e92eae3
+12:02:57.512 INFO : Decrypting using SHAKA_PACKAGER...
+12:02:58.138 WARN : masterpl_2026-02-06_12-02-35.mp4
+12:02:58.139 WARN : masterpl_2026-02-06_12-02-35.eng.m4a
+12:02:58.140 WARN : Muxing to masterpl_2026-02-06_12-02-35.MUX.mkv
+12:02:59.427 WARN : Cleaning files...
+12:02:59.444 WARN : Rename to masterpl_2026-02-06_12-02-35.mkv
+12:02:59.446 INFO : Done

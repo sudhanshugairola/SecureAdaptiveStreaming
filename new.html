@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shaka Player Raw Key Playback (HLS)</title>
+    <script src="https://cdn.jsdelivr.net/npm/shaka-player/dist/shaka-player.ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/shaka-player/dist/shaka-player.min.js"></script>
+</head>
+<body>
+    <video id="video" width="640" controls autoplay></video>
+    <script>
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            if (!shaka.Player.isBrowserSupported()) {
+                console.error('Browser not supported!');
+                return;
+            }
+
+            const video = document.getElementById('video');
+            const player = new shaka.Player();
+            player.attach(video);
+
+            player.addEventListener('error', onErrorEvent);
+
+            player.configure({
+                drm: {
+                    servers: {
+                        'com.widevine.alpha': ''
+                    }
+                }
+            });
+
+            try {
+                const manifestUri = "D:/StreamFab/Netflix/RAWKEYS/master.m3u8"; // Replace with your master playlist path
+
+                // Replace with your actual key IDs and keys
+                const sdKeyId = 'abba271e8bcf552bbd2e86a434a9a5d9';
+                const sdKey = '69eaa802a6763af979e8d1940fb88392';
+
+                const hdKeyId = '6d76f25cb17f5e16b8eaef6bbf582d8e';
+                const hdKey = 'cb541084c99731aef4fff74500c12ead';
+
+                const drmInfo = {
+                    keySystem: 'com.widevine.alpha',
+                    licenseServerUri: '',
+                    distinctiveIdentifierRequired: false,
+                    persistentStateRequired: false,
+                    serverCertificate: null,
+                    audioRobustness: '',
+                    videoRobustness: '',
+                    sessionType: 'temporary',
+                    keyMap: [
+                        {
+                            keyId: shaka.util.Uint8ArrayUtils.fromHex(sdKeyId),
+                            key: shaka.util.Uint8ArrayUtils.fromHex(sdKey),
+                        },
+                        {
+                            keyId: shaka.util.Uint8ArrayUtils.fromHex(hdKeyId),
+                            key: shaka.util.Uint8ArrayUtils.fromHex(hdKey),
+                        },
+                    ],
+                };
+
+                await player.load(manifestUri, undefined, drmInfo);
+                console.log('The video has now been loaded!');
+            } catch (e) {
+                onError(e);
+            }
+        }
+
+        function onErrorEvent(event) {
+            onError(event.detail);
+        }
+
+        function onError(error) {
+            console.error('Error code', error.code, 'object', error);
+        }
+    </script>
+</body>
+</html>

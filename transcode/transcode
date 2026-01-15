@@ -1,0 +1,371 @@
+import os
+import json
+import re
+import subprocess
+import uuid
+import pyrebase, os
+# packager in=out.mp4,stream=1,output=a1080/audio1080/audio.m4s,playlist_name=a1080/audio1080/main.m3u8 --hls_master_playlist_output a1080/master1080.m3u8
+# ffmpeg -i e01.mp4 -c copy -map 0 -ss 2 output.mp4
+
+config={
+    "apiKey": "AIzaSyD67q7Rsu5gmGiZfbXqd1uq3EpwR0i30nE",
+  "authDomain": "planet-clouds.firebaseapp.com",
+  "databaseURL": "https://planet-clouds-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "planet-clouds",
+  "storageBucket": "planet-clouds.appspot.com",
+  "messagingSenderId": "283652005736",
+  "appId": "1:283652005736:web:471acf4d6ba148aa6180dd",
+  "measurementId": "G-BD590W5ZSL"
+}
+
+firebase = pyrebase.initialize_app(config)
+db = firebase.database()
+
+def info(fullhdname):
+    cmd = ['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_entries', 'format=duration:streams', f'{fullhdname}.mp4']
+    try:
+        out = subprocess.check_output(cmd, stderr=subprocess.STDOUT)
+        info = json.loads(out)
+        streams = info['streams']
+        result = {
+            'video': next((x for x in streams if x['codec_type'] == 'video'), None),
+            'audio': [x for x in streams if x['codec_type'] == 'audio'],
+            'subtitle': [x for x in streams if x['codec_type'] == 'subtitle'],
+        }
+        if 'duration' not in result['video']:
+            result['video']['duration'] = info['format']['duration']
+        return result
+    except subprocess.CalledProcessError as e:
+        raise RuntimeError(
+            "command '{}' returned with error (code {}): {}".format(
+                e.cmd, e.returncode, e.output.decode("utf-8")
+            )
+        )
+        
+def generate_raw_keys():
+    """Generates random raw keys (key_id and key) and returns them as a dictionary."""
+    key_id = uuid.uuid4().hex.replace('-', '')[:32]
+    key = uuid.uuid4().hex.replace('-', '')[:32]
+    return {"key_id": key_id, "key": key}
+
+def save_keys_to_file(keys, foldername, filename="raw_keys.txt"):
+    """Saves the generated keys to a text file. Creates the folder if it doesn't exist."""
+    if not os.path.exists(foldername):
+        os.makedirs(foldername)  # Create the folder if it doesn't exist
+    filepath = os.path.join(foldername, filename)
+    with open(filepath, "w") as f:
+        for label, key_data in keys.items():
+            f.write(f"Label: {label}, Key ID: {key_data['key_id']}, Key: {key_data['key']}\n")
+            
+def add_keys_to_firestore(keys, collection_name="keys"):
+    """
+    Adds the generated keys to a Firebase Realtime Database as a single JSON object.
+    Note that Pyrebase uses the Realtime Database, not Firestore.
+    The collection_name is treated as a path in the Realtime Database.
+
+    Args:
+        keys (dict): A dictionary of keys to add.
+        collection_name (str): The path in the Realtime Database to store the keys.
+                           Defaults to "keys".
+    """
+    # 1. Get a reference to the desired location in the database.
+    keys_ref = db.child(collection_name)
+
+    # 2. Add the keys as a single JSON object.
+    keys_ref.set(keys)
+    print(f"Added keys as JSON to Firebase Realtime Database at {collection_name}")
+    
+    
+def transcodem(details, foldername, fullhdname, sdname):
+# in=dolby.mp4,stream=video,output={str(foldername)}/videodolby/video.m4s,playlist_name={str(foldername)}/videodolby/main.m3u8
+    if dolbyv == "y":
+        cmd = f'packager in=hdr.mp4,stream=video,init_segment={str(foldername)}/videohdr/init.m4s,segment_template={str(foldername)}/videohdr/video$Number$.m4s,playlist_name={str(foldername)}/videohdr/main.m3u8 in=dolby.mp4,stream=video,init_segment={str(foldername)}/videodolby/init.m4s,segment_template={str(foldername)}/videodolby/video$Number$.m4s,playlist_name={str(foldername)}/videodolby/main.m3u8 in={str(fullhdname)}.mp4,stream=video,init_segment={str(foldername)}/video{str(fullhdname)}/init.m4s,segment_template={str(foldername)}/video{str(fullhdname)}/video$Number$.m4s,playlist_name={str(foldername)}/video{str(fullhdname)}/main.m3u8 in={str(sdname)}.mp4,stream=video,init_segment={str(foldername)}/video{str(sdname)}/init.m4s,segment_template={str(foldername)}/video{str(sdname)}/video$Number$.m4s,playlist_name={str(foldername)}/video{str(sdname)}/main.m3u8 --enable_widevine_encryption --key_server_url https://license.uat.widevine.com/cenc/getcontentkey/widevine_test --content_id 7465737420636f6e74656e74206964 --signer widevine_test --aes_signing_key 1ae8ccd0e7985cc0b6203a55855a1034afc252980e970ca90e5202689f947ab9 --aes_signing_iv d58ce954203b7c9a9a9d467f59839249 --protection_systems Widevine,PlayReady --hls_master_playlist_output {str(foldername)}/master.m3u8'
+    else:
+        video_keys = {"SD": generate_raw_keys(), "HD": generate_raw_keys()}
+        audio_key = generate_raw_keys()
+        subtitle_key = generate_raw_keys()
+        keys_to_add = {
+        "SD": video_keys["SD"],
+        "HD": video_keys["HD"],
+        "AUDIO": audio_key,
+        "SUBTITLE": subtitle_key
+        }
+        save_keys_to_file(keys_to_add, foldername)
+        add_keys_to_firestore(keys_to_add, f"streamingkeys/movies/{str(foldername)}")
+        cmd = [
+            "packager",
+            f"in={fullhdname}.mp4,stream=video,init_segment={foldername}/video{fullhdname}/init.m4s,segment_template={foldername}/video{fullhdname}/video$Number$.m4s,playlist_name={foldername}/video{fullhdname}/main.m3u8,drm_label=HD",
+            f"in={sdname}.mp4,stream=video,init_segment={foldername}/video{sdname}/init.m4s,segment_template={foldername}/video{sdname}/video$Number$.m4s,playlist_name={foldername}/video{sdname}/main.m3u8,drm_label=SD",
+            "--enable_raw_key_encryption",
+            "--keys", f"label=SD:key_id={video_keys['SD']['key_id']}:key={video_keys['SD']['key']},label=HD:key_id={video_keys['HD']['key_id']}:key={video_keys['HD']['key']}",
+            "--hls_master_playlist_output", f"{foldername}/master.m3u8",
+        ]
+    try:
+        subprocess.run(cmd, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except subprocess.CalledProcessError as e:
+        raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+    audio = details['audio']
+    subtitle = details['subtitle']
+    with open(f'{str(foldername)}/master.m3u8', "r") as rfile:
+        s = rfile.read()
+        if dolbyv == "y":
+            rplce = re.sub(r'#EXT-X-STREAM-INF:BANDWIDTH=[0-9]+,AVERAGE-BANDWIDTH=[0-9]+,CODECS="h([A-Za-z0-9]+(\.[A-Za-z0-9]+)+)",RESOLUTION=[A-Za-z0-9]+,FRAME-RATE=([A-Za-z0-9]+(\.[A-Za-z0-9]+)+),CLOSED-CAPTIONS=NONE\nvideodolby/main\.m3u8', "", s)
+            pattern = re.compile(r'#EXT-X-STREAM-INF:BANDWIDTH=[0-9]+,AVERAGE-BANDWIDTH=[0-9]+,CODECS="h([A-Za-z0-9]+(\.[A-Za-z0-9]+)+)",RESOLUTION=[A-Za-z0-9]+,FRAME-RATE=([A-Za-z0-9]+(\.[A-Za-z0-9]+)+),CLOSED-CAPTIONS=NONE\nvideohdr/main\.m3u8', re.IGNORECASE)
+            result = pattern.search(rplce)
+            results = result.group().replace(result.group(1), f"{result.group(1)}.hdr")
+            rplce = rplce.replace(result.group(), results)
+            rplce = rplce.replace("## Generated with https://github.com/google/shaka-packager version v2.6.1-634af65-release", "")
+        else:
+            rplce = s.replace("## Generated with https://github.com/google/shaka-packager version v2.6.1-634af65-release", "") 
+    with open(f'{str(foldername)}/master.m3u8', "w") as wfile:
+        wfile.write(rplce)
+    with open(f'{str(foldername)}/master.m3u8', "a", encoding='utf-8') as master:
+            print("Creating Audios")
+            master.write("\n")
+            for i in range(0, len(audio)):
+                audio_playlists = f'audio{str(i+1)}/main.m3u8'    
+                cmd = [
+                "packager",
+                f"in={str(fullhdname)}.mp4,stream={i+1},init_segment={str(foldername)}/audio{str(i+1)}/init.m4s,segment_template={str(foldername)}/audio{str(i+1)}/audio$Number$.m4s,playlist_name={str(foldername)}/audio{str(i+1)}/main.m3u8,drm_label=AUDIO",
+                "--enable_raw_key_encryption",
+                "--keys", f"label=AUDIO:key_id={audio_key['key_id']}:key={audio_key['key']}",
+                "--hls_master_playlist_output", f"{str(foldername)}/master{str(i+1)}.m3u8",
+                ]
+                #cmdaac= f'ffmpeg -i input.m4a -codec:a aac output.aac'
+                try:
+                    subprocess.run(cmd, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                except subprocess.CalledProcessError as e:
+                    raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+                if os.path.exists(f"{str(foldername)}/master"+str(i+1)+".m3u8"):
+                    os.remove(f"{str(foldername)}/master"+str(i+1)+".m3u8")
+                for audio_idx in audio:
+                        if audio_idx["index"] == i+1: 
+                            try:
+                                print(audio_idx["tags"]["language"] ,audio_idx["channel_layout"])
+                                master.write(f'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",'
+                                        f'NAME="{audio_idx["tags"]["language"]}({audio_idx["channel_layout"]}) {str(i+1)}",LANGUAGE="{audio_idx["tags"]["language"]}({audio_idx["channel_layout"]}) {str(i+1)}",'
+                                        f'DEFAULT=NO,AUTOSELECT=YES,URI="{audio_playlists}"\n')
+                            except KeyError:
+                                print("issue in audio lan" ,audio_idx["channel_layout"])
+                                master.write(f'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",'
+                                        f'NAME="und({audio_idx["channel_layout"]}) {str(i+1)}",LANGUAGE="und({audio_idx["channel_layout"]}) {str(i+1)}",'
+                                        f'DEFAULT=NO,AUTOSELECT=YES,URI="{audio_playlists}"\n')
+            master.write("\n")
+            print("Creating Subtitles")
+            for i in range(0, len(subtitle)):
+                    if not os.path.exists(f'{str(foldername)}/subtitle'):
+                        os.makedirs(f'{str(foldername)}/subtitle')
+                    if not os.path.exists(f'{str(foldername)}/subtitle/subtitle{str(i)}'):
+                        os.makedirs(f'{str(foldername)}/subtitle/subtitle{str(i)}')
+                    subtitle_playlist = f'{str(foldername)}/subtitle/subtitle{str(i)}/subtitle{str(i)}.vtt'
+                    subtitle_command = f'ffmpeg -i {str(fullhdname)}.mp4 -map 0:s:{i} {subtitle_playlist}'
+                    try:
+                        subprocess.run(subtitle_command, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    except subprocess.CalledProcessError as e: 
+                        raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+                    shakesubtitle = [
+                        "packager",
+                        f"in={str(foldername)}/subtitle/subtitle{str(i)}/subtitle{str(i)}.vtt,stream=text,output={str(foldername)}/subtitle/subtitle{str(i)}/subtitle{str(i)}.vtt,playlist_name={str(foldername)}/subtitle/subtitle{str(i)}/main.m3u8,drm_label=SUBTITLE",             
+                        "--enable_raw_key_encryption",
+                        "--keys", f"label=SUBTITLE:key_id={subtitle_key['key_id']}:key={subtitle_key['key']}",
+                        f"--hls_master_playlist_output", f"{str(foldername)}/master{str(i+1)}.m3u8",
+                        ]
+                    try:
+                        subprocess.run(shakesubtitle, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    except subprocess.CalledProcessError as e: 
+                        raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+                    if os.path.exists(f"{str(foldername)}/master"+str(i+1)+".m3u8"):
+                        os.remove(f"{str(foldername)}/master"+str(i+1)+".m3u8")
+                    for subtitleidx in subtitle:
+                        if subtitleidx["index"] == subtitleidx["index"]+i:
+                            try:
+                                print(subtitleidx["tags"]["language"])
+                                master.write(f'#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",'
+                                                    f'NAME="{subtitleidx["tags"]["language"]} {str((subtitleidx["index"])-(len(audio)+1))}",LANGUAGE="{subtitleidx["tags"]["language"]} {str((subtitleidx["index"])-(len(audio)+1))}",'
+                                                    f'DEFAULT=NO,FORCED=NO,AUTOSELECT=YES,URI="subtitle/subtitle{str((subtitleidx["index"])-(len(audio)+1))}/main.m3u8"\n')
+                            except KeyError:
+                                print("issue in sub lan")
+                                master.write(f'#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",'
+                                                    f'NAME="und {str((subtitleidx["index"])-(len(audio)+1))}",LANGUAGE="und {str((subtitleidx["index"])-(len(audio)+1))}",'
+                                                    f'DEFAULT=NO,FORCED=NO,AUTOSELECT=YES,URI="subtitle/subtitle{str((subtitleidx["index"])-(len(audio)+1))}/main.m3u8"\n')
+            print("Creating Preview Image")
+            if not os.path.exists(f'{str(foldername)}/preview'):
+                os.makedirs(f'{str(foldername)}/preview')
+            videotime = details['video']["duration"]
+            tiles = int(float(videotime) // 100) + 1
+            ffmpeg_cmd = [
+                'ffmpeg', '-discard', 'nokey', '-i', f"{str(sdname)}.mp4",
+                '-filter_complex', f"select='not(mod(n,240))',scale=180:101,tile={tiles}x10",
+                '-frames:v', '1', '-qscale:v', '1', '-an', f'{str(foldername)}/preview/preview.jpg'
+            ]
+            try:
+                subprocess.run(ffmpeg_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+
+            vttfile = ['node', 'create.js', videotime, f'{str(foldername)}/preview/preview.jpg', f'{str(foldername)}/preview/preview.vtt', '10', '180', '101', str(tiles)]
+            try:
+                subprocess.run(vttfile)
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))   
+            with open(f'{str(foldername)}/master.m3u8', 'r') as file :
+                filedata = file.read()
+                filedata = filedata.replace('CLOSED-CAPTIONS', 'AUDIO="audio",SUBTITLES="subs",CLOSED-CAPTIONS')
+            with open(f'{str(foldername)}/master.m3u8', 'w') as file:
+                    file.write(filedata)
+                    print("successfully completed")
+
+
+
+def transcodes(episodelist):
+    episodenum = int(episodelist)
+    for iii in range(1, (episodenum+1)):
+        details = info(f"e{str(iii)}1080")
+        print(f"Creating Video e{str(iii)}1080.mp4")
+        if dolbyv == "y":
+            cmd = f'packager in=e{str(iii)}480.mp4,stream=video,init_segment=e{str(iii)}/video480/init.m4s,segment_template=e{str(iii)}/video480/video$Number$.m4s,playlist_name=e{str(iii)}/video480/main.m3u8 in=e{str(iii)}1080.mp4,stream=video,init_segment=e{str(iii)}/video1080/init.m4s,segment_template=e{str(iii)}/video1080/video$Number$.m4s,playlist_name=e{str(iii)}/video1080/main.m3u8 in=e{str(iii)}dolby.mp4,stream=video,init_segment=e{str(iii)}/videodolby/init.m4s,segment_template=e{str(iii)}/videodolby/video$Number$.m4s,playlist_name=e{str(iii)}/videodolby/main.m3u8 in=e{str(iii)}hdr.mp4,stream=video,init_segment=e{str(iii)}/videohdr/init.m4s,segment_template=e{str(iii)}/videohdr/video$Number$.m4s,playlist_name=e{str(iii)}/videohdr/main.m3u8 --hls_master_playlist_output e{str(iii)}/master.m3u8'
+        else:
+            cmd = f'packager in=e{str(iii)}480.mp4,stream=video,init_segment=e{str(iii)}/video480/init.m4s,segment_template=e{str(iii)}/video480/video$Number$.m4s,playlist_name=e{str(iii)}/video480/main.m3u8 in=e{str(iii)}1080.mp4,stream=video,init_segment=e{str(iii)}/video1080/init.m4s,segment_template=e{str(iii)}/video1080/video$Number$.m4s,playlist_name=e{str(iii)}/video1080/main.m3u8 --hls_master_playlist_output e{str(iii)}/master.m3u8'
+        try:
+            subprocess.run(cmd, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+        audio = details['audio']
+        subtitle = details['subtitle']
+        with open(f'e{str(iii)}/master.m3u8', "r") as rfile:
+            s = rfile.read()
+            if dolbyv == "y":
+                rplce = re.sub(r'#EXT-X-STREAM-INF:BANDWIDTH=[0-9]+,AVERAGE-BANDWIDTH=[0-9]+,CODECS="h([A-Za-z0-9]+(\.[A-Za-z0-9]+)+)",RESOLUTION=[A-Za-z0-9]+,FRAME-RATE=([A-Za-z0-9]+(\.[A-Za-z0-9]+)+),CLOSED-CAPTIONS=NONE\nvideodolby/main\.m3u8', "", s)
+                pattern = re.compile(r'#EXT-X-STREAM-INF:BANDWIDTH=[0-9]+,AVERAGE-BANDWIDTH=[0-9]+,CODECS="h([A-Za-z0-9]+(\.[A-Za-z0-9]+)+)",RESOLUTION=[A-Za-z0-9]+,FRAME-RATE=([A-Za-z0-9]+(\.[A-Za-z0-9]+)+),CLOSED-CAPTIONS=NONE\nvideohdr/main\.m3u8', re.IGNORECASE)
+                result = pattern.search(rplce)
+                results = result.group().replace(result.group(1), f"{result.group(1)}.hdr")
+                rplce = rplce.replace(result.group(), results)
+                rplce = rplce.replace("## Generated with https://github.com/google/shaka-packager version v2.6.1-634af65-release", "")
+            else:
+                rplce = s.replace("## Generated with https://github.com/google/shaka-packager version v2.6.1-634af65-release", "") 
+        with open(f'e{str(iii)}/master.m3u8', "w") as wfile:
+            wfile.write(rplce)
+        with open(f'e{str(iii)}/master.m3u8', "a", encoding='utf-8') as master:
+                print("Creating Audios")
+                master.write("\n")
+                for i in range(0, len(audio)):
+                    audio_playlists = f'audio{str(i+1)}/main.m3u8'    
+                    cmd = f'packager in=e{str(iii)}1080.mp4,stream={i+1},init_segment=e{str(iii)}/audio{str(i+1)}/init.m4s,segment_template=e{str(iii)}/audio{str(i+1)}/audio$Number$.m4s,playlist_name=e{str(iii)}/audio{str(i+1)}/main.m3u8 --hls_master_playlist_output e{str(iii)}/master{str(i+1)}.m3u8'
+                    #cmdaac= f'ffmpeg -i input.m4a -codec:a aac output.aac'
+                    try:
+                        subprocess.run(cmd, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    except subprocess.CalledProcessError as e:
+                        raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+                    if os.path.exists(f"e{str(iii)}/master"+str(i+1)+".m3u8"):
+                        os.remove(f"e{str(iii)}/master"+str(i+1)+".m3u8")
+                    for audio_idx in audio:
+                            if audio_idx["index"] == i+1: 
+                                try:
+                                    print(audio_idx["tags"]["language"] ,audio_idx["channel_layout"])
+                                    master.write(f'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",'
+                                            f'NAME="{audio_idx["tags"]["language"]}({audio_idx["channel_layout"]}) {str(i+1)}",LANGUAGE="{audio_idx["tags"]["language"]}({audio_idx["channel_layout"]}) {str(i+1)}",'
+                                            f'DEFAULT=NO,AUTOSELECT=YES,URI="{audio_playlists}"\n')
+                                except KeyError:
+                                    print("issue in audio lan" ,audio_idx["channel_layout"])
+                                    master.write(f'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",'
+                                            f'NAME="und({audio_idx["channel_layout"]}) {str(i+1)}",LANGUAGE="und({audio_idx["channel_layout"]}) {str(i+1)}",'
+                                            f'DEFAULT=NO,AUTOSELECT=YES,URI="{audio_playlists}"\n')                                  
+                master.write("\n")
+                print("Creating Subtitles")
+                for i in range(0, len(subtitle)):
+                        if not os.path.exists(f'e{str(iii)}/subtitle'):
+                            os.makedirs(f'e{str(iii)}/subtitle')
+                        if not os.path.exists(f'e{str(iii)}/subtitle/subtitle{str(i)}'):
+                            os.makedirs(f'e{str(iii)}/subtitle/subtitle{str(i)}')
+                        subtitle_playlist = f'e{str(iii)}/subtitle/subtitle{str(i)}/subtitle{str(i)}.vtt'
+                        subtitle_command = f'ffmpeg -i e{str(iii)}1080.mp4 -map 0:s:{i} {subtitle_playlist}'
+                        try:
+                            subprocess.run(subtitle_command, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                        except subprocess.CalledProcessError as e: 
+                            raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+                        shakesubtitle = f"packager in=e{str(iii)}/subtitle/subtitle{str(i)}/subtitle{str(i)}.vtt,stream=text,output=e{str(iii)}/subtitle/subtitle{str(i)}/subtitle{str(i)}.vtt,playlist_name=e{str(iii)}/subtitle/subtitle{str(i)}/main.m3u8 --hls_master_playlist_output e{str(iii)}/master{str(i+1)}.m3u8"
+                        try:
+                            subprocess.run(shakesubtitle, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                        except subprocess.CalledProcessError as e: 
+                             print(e)
+                        #     return
+                        #     raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+                        if os.path.exists(f"e{str(iii)}/master"+str(i+1)+".m3u8"):
+                            os.remove(f"e{str(iii)}/master"+str(i+1)+".m3u8")
+                        for subtitleidx in subtitle:
+                            if subtitleidx["index"] == subtitleidx["index"]+i:
+                                try:
+                                    print(subtitleidx["tags"]["language"])
+                                    master.write(f'#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",'
+                                                        f'NAME="{subtitleidx["tags"]["language"]} {str((subtitleidx["index"])-(len(audio)+1))}",LANGUAGE="{subtitleidx["tags"]["language"]} {str((subtitleidx["index"])-(len(audio)+1))}",'
+                                                        f'DEFAULT=NO,FORCED=NO,AUTOSELECT=YES,URI="subtitle/subtitle{str((subtitleidx["index"])-(len(audio)+1))}/main.m3u8"\n')   
+                                except KeyError:
+                                    print("issue in sub lan")
+                                    master.write(f'#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",'
+                                                        f'NAME="und {str((subtitleidx["index"])-(len(audio)+1))}",LANGUAGE="und {str((subtitleidx["index"])-(len(audio)+1))}",'
+                                                        f'DEFAULT=NO,FORCED=NO,AUTOSELECT=YES,URI="subtitle/subtitle{str((subtitleidx["index"])-(len(audio)+1))}/main.m3u8"\n')  
+                print("Creating Preview Image")
+                if not os.path.exists(f'e{str(iii)}/preview'):
+                    os.makedirs(f'e{str(iii)}/preview')
+                videotime = details['video']["duration"]
+                tiles = int(float(videotime) // 100) + 1
+                ffmpeg_cmd = [
+                    'ffmpeg', '-discard', 'nokey', '-i', f"e{str(iii)}480.mp4",
+                    '-filter_complex', f"select='not(mod(n,240))',scale=180:101,tile={tiles}x10",
+                    '-frames:v', '1', '-qscale:v', '1', '-an', f'e{str(iii)}/preview/preview.jpg'
+                ]
+                try:
+                    subprocess.run(ffmpeg_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                except subprocess.CalledProcessError as e:
+                    raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+
+                vttfile = ['node', 'create.js', videotime, f'e{str(iii)}/preview/preview.jpg', f'e{str(iii)}/preview/preview.vtt', '10', '180', '101', str(tiles)]
+                try:
+                    subprocess.run(vttfile)
+                except subprocess.CalledProcessError as e:
+                    raise RuntimeError("command '{}' return with error (code {}): {}".format(e.cmd, e.returncode, e.output))
+
+                with open(f'e{str(iii)}/master.m3u8', 'r') as file :
+                    filedata = file.read()
+                    filedata = filedata.replace('CLOSED-CAPTIONS', 'AUDIO="audio",SUBTITLES="subs",CLOSED-CAPTIONS')
+                with open(f'e{str(iii)}/master.m3u8', 'w') as file:
+                        file.write(filedata)
+                        print("successfully completed")
+
+
+
+checks = input("Series or Movie(s or m):")
+if checks == "s":
+    episodelist = input("How much episodes (1,2,3,4....):")
+    dolbyv = input("Is content is dolby vison & hdr (y or n):")
+    transcodes(episodelist)
+else:
+    foldername= input("Give folder name:")
+    fullhdname= "1080"#input("Give 1080p file name:")
+    # hdname= input("Give 720p file name:")
+    sdname= "480"#input("Give 480p file name:")
+    dolbyv = input("Is content is dolby vison & hdr (y or n):")              
+    details = info(fullhdname)
+    if details['video'] is None:
+                raise RuntimeError(f'no video track in input')
+    if not details['audio']:
+        raise RuntimeError(f'no audio track in input, '
+                            'cannot do a separate audio track')
+    if not details['subtitle']:
+       print(f'no subtitle track in input, '
+                            'cannot do a separate subtitle track')
+    transcodem(details, foldername, fullhdname, sdname)
+
+# import re;
+
+# with open(f'master.m3u8', "r") as rfile:
+#         s = rfile.read()
+#         rplce = re.sub(r'#EXT-X-STREAM-INF:BANDWIDTH=[0-9]+,AVERAGE-BANDWIDTH=[0-9]+,CODECS="h([A-Za-z0-9]+(\.[A-Za-z0-9]+)+)",RESOLUTION=[A-Za-z0-9]+,FRAME-RATE=([A-Za-z0-9]+(\.[A-Za-z0-9]+)+),CLOSED-CAPTIONS=NONE\nvideodolby/main\.m3u8', "", s)
+#         rplce = rplce.replace("## Generated with https://github.com/google/shaka-packager version v2.6.1-634af65-release", "")
+#         pattern = re.compile(r'#EXT-X-STREAM-INF:BANDWIDTH=[0-9]+,AVERAGE-BANDWIDTH=[0-9]+,CODECS="([A-Za-z0-9]+(\.[A-Za-z0-9]+)+)",RESOLUTION=[A-Za-z0-9]+,FRAME-RATE=([A-Za-z0-9]+(\.[A-Za-z0-9]+)+),CLOSED-CAPTIONS=NONE\nvideohdr/main\.m3u8', re.IGNORECASE)
+#         result = pattern.search(rplce)
+#         results = result.group().replace(result.group(1), f"{result.group(1)}.hdr")
+#         rplce = rplce.replace(result.group(), results)
+#         print(rplce)
+# # with open(f'master1.m3u8', "w") as wfile:
+#     wfile.write(rplce)
