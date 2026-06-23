@@ -30,3 +30,80 @@ Before setting up, ensure you have the following installed on your system:
 To verify FFmpeg installation:
 ```bash
 ffmpeg -version
+
+# Clone the repository
+git clone [https://github.com/sudhanshugairola/SecureAdaptiveStreaming.git](https://github.com/sudhanshugairola/SecureAdaptiveStreaming.git)
+
+# Enter workspace directory
+cd SecureAdaptiveStreaming
+
+# Scenario A: If Node.js ecosystem
+npm install
+
+# Scenario B: If Python ecosystem
+pip install -r requirements.txt
+
+cp .env.example .env
+
+PORT=8080
+NODE_ENV=production
+
+# Security & Key Management
+JWT_SECRET=your_super_secret_jwt_signature_key_here
+KEY_SERVER_URL="[https://api.yourdomain.com/v1/keys/](https://api.yourdomain.com/v1/keys/)"
+
+# Directory Mappings
+INPUT_SRC_DIR="./storage/raw"
+OUTPUT_STREAM_DIR="./storage/public/streams"
+
+# Process video file mapping custom input and custom identifiers
+npm run process -- --input ./storage/raw/movie.mp4 --id custom-stream-01
+
+# Equivalent execution run script for python variant:
+python main.py --input ./storage/raw/movie.mp4 --id custom-stream-01
+
+npm start
+# or python server.py
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Secure Video Player Integration</title>
+  <script src="[https://cdn.jsdelivr.net/npm/hls.js@latest](https://cdn.jsdelivr.net/npm/hls.js@latest)"></script>
+</head>
+<body>
+
+  <video id="secureVideo" controls width="100%" height="auto"></video>
+
+  <script>
+    const videoElement = document.getElementById('secureVideo');
+    const streamSource = 'http://localhost:8080/streams/custom-stream-01/master.m3u8';
+    const userSessionToken = 'YOUR_GENERATED_JWT_TOKEN_HERE';
+
+    if (Hls.isSupported()) {
+      const hlsInstance = new Hls({
+        // Intercept network queries to bundle custom secure request contexts
+        xhrSetup: function (xhr, url) {
+          xhr.setRequestHeader('Authorization', `Bearer ${userSessionToken}`);
+        }
+      });
+      
+      hlsInstance.loadSource(streamSource);
+      hlsInstance.attachMedia(videoElement);
+      
+      hlsInstance.on(Hls.Events.ERROR, function (event, data) {
+        console.error('Streaming Framework Failure Event Context:', data);
+      });
+    } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+      // Native Apple device support fallback logic
+      videoElement.src = streamSource;
+    }
+  </script>
+</body>
+</html>
+
+
+npm run test
+# or pytest tests/
